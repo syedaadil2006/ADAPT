@@ -20,3 +20,6 @@ pitch/*.pptx
 backups/
 *.mp4
 award_*/
+
+# local tool config
+.claude/
