@@ -1,13 +1,14 @@
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    SRDP_HOST=0.0.0.0 SRDP_PORT=8000 SRDP_DB=/var/lib/srdp/srdp.db
+    SRDP_HOST=0.0.0.0 SRDP_PORT=8000 SRDP_DB=/var/lib/srdp/srdp.db SRDP_VAULT_KEY_FILE=/var/lib/srdp/vault.key
 
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY *.py ./
+COPY models/ ./models/
 RUN useradd --system --uid 10001 srdp && mkdir -p /var/lib/srdp /datasets && chown srdp /var/lib/srdp
 USER srdp
 

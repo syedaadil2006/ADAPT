@@ -161,7 +161,7 @@ def _vault_key() -> bytes:
     env = os.getenv("SRDP_VAULT_KEY", "")
     if env:
         return env.encode()
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "vault.key")
+    path = os.getenv("SRDP_VAULT_KEY_FILE") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "vault.key")
     try:
         with open(path, "x", encoding="ascii") as fh:  # first start only; never overwrites an existing key
             fh.write(secrets.token_hex(32))
