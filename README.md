@@ -5,6 +5,10 @@
 
 *Full-resolution vector version: [docs/ADAPT_Architecture.svg](docs/ADAPT_Architecture.svg) · regenerate with `python docs/make_architecture.py`.*
 
+### Live command center
+
+![ADAPT live dashboard: The Swarm](docs/ADAPT_Dashboard.png)
+
 ADAPT ingests live telemetry and security feeds. It does five things with every record:
 
 1. **Locks the raw payload** into an append-only SHA-256 hash-chained vault (`raw_ingress_vault`) *before* any parsing.
@@ -226,7 +230,7 @@ Signature rules catch attacks that leave text in a payload. Flow-level attacks (
   - Exports are audited, never include raw vault payloads, and neutralise spreadsheet formulas.
 - **Monitoring:** Prometheus alert rules are in [docs/prometheus-alerts.yml](docs/prometheus-alerts.yml).
 - **CI:** [.github/workflows/ci.yml](.github/workflows/ci.yml) runs self-checks, pytest, both 7-case suites and the system test, then builds the Docker image and probes it.
-- **Docs:** [docs/architecture.svg](docs/architecture.svg) and [docs/ADAPT_Interface_Guide.docx](docs/ADAPT_Interface_Guide.docx).
+- **Docs:** [docs/ADAPT_Architecture.png](docs/ADAPT_Architecture.png) and [docs/architecture.md](docs/architecture.md).
 
 ## Scale & reliability (Phase 4)
 Measured on a Windows laptop:

@@ -62,7 +62,7 @@ text(40, 62, "ADAPT", size=40, weight=700, font=HEAD, spacing=1)
 text(186, 62, "System Architecture", size=28, color=MUTED, weight=400, font=HEAD)
 text(40, 92, "Adversarial Defense & Adaptive Pipeline Telemetry  ·  BYTEATHON 2026 · Track BYTE04: Schema Shift",
      size=14, color=CYAN, font=BODY)
-for i, (v, l) in enumerate([("≈1 ms", "p99 per record"), ("~4,000/s", "batched ingest"), ("11", "agents"), ("88/88", "tests pass")]):
+for i, (v, l) in enumerate([("≈1 ms", "p99 per record"), ("~4,000/s", "batched ingest"), ("11", "agents"), ("91/91", "tests pass")]):
     x = 1010 + i * 140
     text(x, 62, v, size=24, weight=700, font=HEAD, color=GREEN if i == 3 else CYAN)
     text(x, 84, l, size=12, color=MUTED)
