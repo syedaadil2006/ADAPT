@@ -1,0 +1,22 @@
+# secrets: never commit keys or local config
+admin_key.txt
+vault.key
+.env
+# runtime state and data
+srdp.db
+srdp.db-*
+*.db
+data/
+sensor-logs/
+reports/*.json
+# python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# documents with dashboard screenshots stay local (user decision 2026-10-16)
+docs/*.docx
+pitch/*.pptx
+backups/
+*.mp4
+award_*/

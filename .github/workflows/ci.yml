@@ -1,0 +1,57 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SRDP_DISABLE_LLM: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Module self-checks
+        run: |
+          python pipeline_engine.py
+          python agentic_healer.py
+          python agent_swarm.py
+      - name: Unit and API tests
+        run: python -m pytest -q
+      - name: Edge-case benchmark (7 cases)
+        run: python test_benchmark.py
+      - name: BYTE04 swarm scoring suite (7 cases)
+        run: python test_swarm_pipeline.py
+      - name: End-to-end system test (offline; dataset modes expect refusal without ./data)
+        run: python system_test.py --offline
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t adapt:ci .
+      - name: Boot and probe
+        run: |
+          docker run -d --name adapt -p 8000:8000 -e SRDP_BOOTSTRAP_ADMIN_KEY=ci-admin-key adapt:ci
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8000/ready && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8000/ready
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/api/v1/metrics)" = "401"
+          curl -fsS -X POST http://127.0.0.1:8000/api/v1/ingest -H 'X-API-Key: ci-admin-key' -H 'Content-Type: application/json' \
+            -d '{"timestamp":"2026-10-15T10:00:00Z","source_ip":"10.0.0.1","event_type":"ci"}' | grep -q CANONICAL
+          curl -fsS http://127.0.0.1:8000/api/v1/vault/verify-chain -H 'X-API-Key: ci-admin-key' | grep -q SECURE
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs adapt

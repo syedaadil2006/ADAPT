@@ -1,0 +1,47 @@
+# Prometheus alerting rules for ADAPT. Load via `rule_files:` in prometheus.yml.
+# Scrape config (viewer key):
+#   - job_name: adapt
+#     metrics_path: /metrics
+#     authorization: { credentials: <viewer API key> }
+#     static_configs: [{ targets: ["adapt:8000"] }]
+groups:
+  - name: adapt
+    rules:
+      - alert: AdaptDown
+        expr: up{job="adapt"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations: { summary: "ADAPT is not answering /metrics", runbook: "RUNBOOK.md#1-service-down" }
+
+      - alert: AdaptIngestShedding
+        expr: increase(adapt_ingest_shed_total[5m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "Ingest is shedding load (503s); clients should batch or the node needs capacity", runbook: "RUNBOOK.md#4-overload-503s" }
+
+      - alert: AdaptIngestSlow
+        expr: histogram_quantile(0.95, sum(rate(adapt_ingest_request_ms_bucket[5m])) by (le)) > 250
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "p95 ingest latency above 250 ms", runbook: "RUNBOOK.md#4-overload-503s" }
+
+      - alert: AdaptReviewBacklog
+        expr: adapt_dlq_records{status="PENDING_HUMAN_REVIEW"} > 50
+        for: 15m
+        labels: { severity: warning }
+        annotations: { summary: "More than 50 records waiting in the execution gate", runbook: "RUNBOOK.md#5-gate-backlog" }
+
+      - alert: AdaptAttackSpike
+        expr: increase(adapt_dlq_records{status="BLOCKED_ADVERSARIAL"}[10m]) > 100
+        labels: { severity: warning }
+        annotations: { summary: "More than 100 adversarial records blocked in 10 minutes", runbook: "RUNBOOK.md#6-attack-spike" }
+
+      - alert: AdaptSwarmBacklog
+        expr: adapt_swarm_queue_depth > 500
+        for: 10m
+        labels: { severity: warning }
+        annotations: { summary: "Swarm queue is not draining", runbook: "RUNBOOK.md#5-gate-backlog" }
+
+      - alert: AdaptSensorDrops
+        expr: increase(adapt_receiver_records_total{result="dropped"}[5m]) > 0
+        labels: { severity: warning }
+        annotations: { summary: "Syslog/log-tail receiver is dropping records (queue full)", runbook: "RUNBOOK.md#4-overload-503s" }

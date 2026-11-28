@@ -1,0 +1,41 @@
+services:
+  srdp:
+    build: .
+    ports: ["127.0.0.1:8000:8000", "127.0.0.1:5514:5514/udp"]
+    env_file: [{path: .env, required: false}]
+    environment:
+      SRDP_SYSLOG_PORT: "5514"
+      SRDP_SYSLOG_BIND: 0.0.0.0           # inside the container; the host port above stays loopback-only
+      SRDP_TAIL_PATHS: ${SRDP_TAIL_PATHS:-}  # e.g. /sensor-logs/eve.json,/sensor-logs/conn.log
+      SRDP_UNSW_PATH: /datasets/UNSW-NB15
+      SRDP_CICIDS_PATH: /datasets/CIC-IDS2017
+      SRDP_TONIOT_PATH: /datasets/TON_IoT
+      SRDP_CICIDS2018_PATH: /datasets/CSE-CIC-IDS2018
+      SRDP_OLLAMA_URL: http://ollama:11434
+      SRDP_N8N_WEBHOOK_URL: http://n8n:5678/webhook/srdp-alert
+    volumes:
+      - srdp-data:/var/lib/srdp
+      - ./data:/datasets:ro
+      - ./sensor-logs:/sensor-logs:ro      # point Zeek/Suricata (or a log shipper) at this folder
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:1.64.0
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      SRDP_API_KEY: ${SRDP_N8N_API_KEY:-}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+    volumes: [n8n-data:/home/node/.n8n]
+    restart: unless-stopped
+    profiles: [soar]
+
+  ollama:
+    image: ollama/ollama:0.3.14
+    volumes: [ollama-data:/root/.ollama]
+    restart: unless-stopped
+    profiles: [llm]
+
+volumes:
+  srdp-data:
+  n8n-data:
+  ollama-data:
