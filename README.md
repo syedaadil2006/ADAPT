@@ -420,3 +420,7 @@ Measured 16 October 2026, after the perimeter shields and ML classifiers were ad
   - LLM output is treated as untrusted. Each proposal must type-check against the canonical field.
   - Replay re-audits every record first.
 - **Safe defaults.** The server binds to `127.0.0.1` and the request body is capped at 64 KB. The dashboard HTML-escapes all payload content, and the inspector renders it as plain text.
+
+## License
+
+**All rights reserved.** This code is public for viewing and evaluation only. Copying, reuse or redistribution without written permission from the ADAPT team is not allowed. See [LICENSE](LICENSE).
